@@ -144,3 +144,122 @@ def test_rank_options_non_numeric_score():
             ["Site A", "Site B"],
             [0.8, "bad"],
         )
+def test_score_breakdown():
+    from climate_priority_kit.scoring import score_breakdown
+
+    result = score_breakdown(
+        {
+            "heat": 0.9,
+            "canopy_deficit": 0.8,
+            "vulnerability": 0.7,
+        },
+        {
+            "heat": 0.4,
+            "canopy_deficit": 0.3,
+            "vulnerability": 0.3,
+        },
+    )
+
+    assert result["score"] == pytest.approx(0.81)
+
+    assert result["contributions"]["heat"] == pytest.approx(0.36)
+    assert result["contributions"]["canopy_deficit"] == pytest.approx(0.24)
+    assert result["contributions"]["vulnerability"] == pytest.approx(0.21)
+
+
+def test_score_breakdown_normalizes_weights():
+    from climate_priority_kit.scoring import score_breakdown
+
+    result = score_breakdown(
+        {
+            "heat": 0.9,
+            "canopy_deficit": 0.8,
+            "vulnerability": 0.7,
+        },
+        {
+            "heat": 4,
+            "canopy_deficit": 3,
+            "vulnerability": 3,
+        },
+    )
+
+    assert result["weights"]["heat"] == pytest.approx(0.4)
+    assert result["score"] == pytest.approx(0.81)
+
+
+def test_score_breakdown_rejects_mismatched_criteria():
+    from climate_priority_kit.scoring import score_breakdown
+
+    with pytest.raises(ValueError):
+        score_breakdown(
+            {
+                "heat": 0.9,
+                "canopy_deficit": 0.8,
+            },
+            {
+                "heat": 0.4,
+                "canopy_deficit": 0.3,
+                "vulnerability": 0.3,
+            },
+        )
+
+
+def test_score_options():
+    from climate_priority_kit.scoring import score_options
+
+    options = {
+        "Tract A": {
+            "heat": 0.9,
+            "canopy_deficit": 0.8,
+            "vulnerability": 0.7,
+        },
+        "Tract B": {
+            "heat": 0.6,
+            "canopy_deficit": 0.5,
+            "vulnerability": 0.4,
+        },
+    }
+
+    weights = {
+        "heat": 0.4,
+        "canopy_deficit": 0.3,
+        "vulnerability": 0.3,
+    }
+
+    result = score_options(options, weights)
+
+    assert result["Tract A"] == pytest.approx(0.81)
+    assert result["Tract B"] == pytest.approx(0.51)
+
+
+def test_score_options_empty_returns_empty_dict():
+    from climate_priority_kit.scoring import score_options
+
+    assert score_options(
+        {},
+        {
+            "heat": 0.4,
+            "canopy": 0.3,
+            "vulnerability": 0.3,
+        },
+    ) == {}
+
+
+def test_score_options_rejects_missing_criterion():
+    from climate_priority_kit.scoring import score_options
+
+    options = {
+        "Tract A": {
+            "heat": 0.9,
+            "canopy_deficit": 0.8,
+        }
+    }
+
+    weights = {
+        "heat": 0.4,
+        "canopy_deficit": 0.3,
+        "vulnerability": 0.3,
+    }
+
+    with pytest.raises(ValueError):
+        score_options(options, weights)

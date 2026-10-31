@@ -1,21 +1,29 @@
 """Transparent climate-intervention prioritization tools."""
 
+from climate_priority_kit.normalization import normalize_criterion
 from climate_priority_kit.scoring import (
     normalize_minmax,
     rank_options,
+    score_breakdown,
+    score_options,
     weighted_score,
 )
 from climate_priority_kit.sensitivity import (
     sensitivity_summary,
     summarize_range,
 )
+from climate_priority_kit.validation import validate_weights
 
 __version__ = "0.1.0"
 
 __all__ = [
     "normalize_minmax",
+    "normalize_criterion",
     "weighted_score",
+    "score_breakdown",
+    "score_options",
     "rank_options",
     "summarize_range",
     "sensitivity_summary",
+    "validate_weights",
 ]

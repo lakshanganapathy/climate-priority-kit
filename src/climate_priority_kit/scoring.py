@@ -171,3 +171,83 @@ def rank_options(
         (option, float(score))
         for option, score in ranked
     ]
+def score_breakdown(
+    criteria: dict[str, Real],
+    weights: dict[str, Real],
+) -> dict[str, object]:
+    """Calculate a weighted score and show each criterion's contribution.
+
+    Criterion and weight dictionaries must contain the same keys.
+    Weights are normalized automatically.
+
+    Returns a dictionary containing normalized weights,
+    weighted contributions, and the total score.
+    """
+    if not criteria:
+        raise ValueError("criteria must not be empty.")
+
+    if not weights:
+        raise ValueError("weights must not be empty.")
+
+    if set(criteria) != set(weights):
+        raise ValueError(
+            "criteria and weights must contain the same keys."
+        )
+
+    _validate_numeric(list(criteria.values()), "criteria")
+
+    from climate_priority_kit.validation import validate_weights
+
+    criterion_names = list(criteria.keys())
+
+    normalized_weights = validate_weights(
+        [weights[name] for name in criterion_names]
+    )
+
+    contributions = {
+        name: float(criteria[name] * weight)
+        for name, weight in zip(
+            criterion_names,
+            normalized_weights,
+        )
+    }
+
+    total = float(sum(contributions.values()))
+
+    return {
+        "weights": {
+            name: weight
+            for name, weight in zip(
+                criterion_names,
+                normalized_weights,
+            )
+        },
+        "contributions": contributions,
+        "score": total,
+    }
+
+
+def score_options(
+    options: dict[str, dict[str, Real]],
+    weights: dict[str, Real],
+) -> dict[str, float]:
+    """Calculate weighted scores for multiple options.
+
+    Each option must provide the same criteria represented by weights.
+    """
+    if not options:
+        return {}
+
+    if not weights:
+        raise ValueError("weights must not be empty.")
+
+    results: dict[str, float] = {}
+
+    for option_name, criteria in options.items():
+        if not isinstance(option_name, str):
+            raise TypeError("option names must be strings.")
+
+        breakdown = score_breakdown(criteria, weights)
+        results[option_name] = float(breakdown["score"])
+
+    return results
