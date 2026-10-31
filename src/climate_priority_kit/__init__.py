@@ -20,7 +20,7 @@ from climate_priority_kit.sensitivity import (
 )
 from climate_priority_kit.validation import validate_weights
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "normalize_minmax",
