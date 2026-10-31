@@ -102,3 +102,93 @@ def sensitivity_summary(
         )
 
     return results
+def weight_sensitivity(
+    options: Mapping[str, Mapping[str, Real]],
+    scenarios: Mapping[str, Mapping[str, Real]],
+) -> dict[str, dict[str, object]]:
+    """Evaluate option scores and rankings under multiple weight scenarios.
+
+    Parameters
+    ----------
+    options:
+        Mapping of option names to criterion-value mappings.
+
+    scenarios:
+        Mapping of scenario names to criterion-weight mappings.
+
+    Returns
+    -------
+    dict[str, dict[str, object]]
+        For each scenario, returns option scores and ranking.
+
+    Raises
+    ------
+    ValueError
+        If options or scenarios are empty, or criteria do not match.
+    TypeError
+        If option or scenario names are not strings.
+    """
+    if not options:
+        raise ValueError("options must not be empty.")
+
+    if not scenarios:
+        raise ValueError("scenarios must not be empty.")
+
+    from climate_priority_kit.ranking import rank_scores
+    from climate_priority_kit.scoring import score_options
+
+    results: dict[str, dict[str, object]] = {}
+
+    for scenario_name, weights in scenarios.items():
+        if not isinstance(scenario_name, str):
+            raise TypeError("scenario names must be strings.")
+
+        scores = score_options(options, dict(weights))
+        ranking = rank_scores(scores)
+
+        results[scenario_name] = {
+            "scores": scores,
+            "ranking": ranking,
+        }
+
+    return results
+
+def rank_stability(
+    sensitivity_results: Mapping[str, Mapping[str, object]],
+) -> dict[str, dict[str, float]]:
+    """Summarize how stable each option's rank is across scenarios.
+
+    Lower rank spread means the option's position is more stable.
+    """
+    if not sensitivity_results:
+        raise ValueError("sensitivity_results must not be empty.")
+
+    ranks_by_option: dict[str, list[int]] = {}
+
+    for scenario_result in sensitivity_results.values():
+        ranking = scenario_result.get("ranking")
+
+        if not isinstance(ranking, list):
+            raise TypeError(
+                "each scenario result must contain a ranking list."
+            )
+
+        for rank, item in enumerate(ranking, start=1):
+            option_name = item[0]
+
+            ranks_by_option.setdefault(
+                option_name,
+                [],
+            ).append(rank)
+
+    summary: dict[str, dict[str, float]] = {}
+
+    for option_name, ranks in ranks_by_option.items():
+        summary[option_name] = {
+            "best_rank": float(min(ranks)),
+            "worst_rank": float(max(ranks)),
+            "mean_rank": float(sum(ranks) / len(ranks)),
+            "rank_spread": float(max(ranks) - min(ranks)),
+        }
+
+    return summary

@@ -13,8 +13,10 @@ from climate_priority_kit.scoring import (
     weighted_score,
 )
 from climate_priority_kit.sensitivity import (
+    rank_stability,
     sensitivity_summary,
     summarize_range,
+    weight_sensitivity,
 )
 from climate_priority_kit.validation import validate_weights
 
@@ -31,5 +33,7 @@ __all__ = [
     "top_n",
     "summarize_range",
     "sensitivity_summary",
+    "weight_sensitivity",
+    "rank_stability",
     "validate_weights",
 ]

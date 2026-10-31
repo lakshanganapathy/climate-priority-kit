@@ -177,3 +177,162 @@ def test_sensitivity_summary_deterministic():
     second = sensitivity_summary(criteria, scenarios)
 
     assert first == second
+
+def test_weight_sensitivity():
+    from climate_priority_kit.sensitivity import weight_sensitivity
+
+    options = {
+        "Tract A": {
+            "heat": 0.9,
+            "canopy_deficit": 0.8,
+            "vulnerability": 0.4,
+        },
+        "Tract B": {
+            "heat": 0.6,
+            "canopy_deficit": 0.5,
+            "vulnerability": 0.9,
+        },
+        "Tract C": {
+            "heat": 0.7,
+            "canopy_deficit": 0.7,
+            "vulnerability": 0.6,
+        },
+    }
+
+    scenarios = {
+        "balanced": {
+            "heat": 0.4,
+            "canopy_deficit": 0.3,
+            "vulnerability": 0.3,
+        },
+        "equity_priority": {
+            "heat": 0.2,
+            "canopy_deficit": 0.2,
+            "vulnerability": 0.6,
+        },
+    }
+
+    result = weight_sensitivity(options, scenarios)
+
+    assert set(result) == {
+        "balanced",
+        "equity_priority",
+    }
+
+    assert result["balanced"]["ranking"][0][0] == "Tract A"
+    assert result["equity_priority"]["ranking"][0][0] == "Tract B"
+
+
+def test_weight_sensitivity_rejects_empty_options():
+    from climate_priority_kit.sensitivity import weight_sensitivity
+
+    with pytest.raises(ValueError):
+        weight_sensitivity(
+            {},
+            {
+                "balanced": {
+                    "heat": 0.4,
+                    "canopy": 0.3,
+                    "vulnerability": 0.3,
+                }
+            },
+        )
+
+
+def test_weight_sensitivity_rejects_empty_scenarios():
+    from climate_priority_kit.sensitivity import weight_sensitivity
+
+    with pytest.raises(ValueError):
+        weight_sensitivity(
+            {
+                "Tract A": {
+                    "heat": 0.8,
+                }
+            },
+            {},
+        )
+
+
+def test_rank_stability():
+    from climate_priority_kit.sensitivity import (
+        rank_stability,
+        weight_sensitivity,
+    )
+
+    options = {
+        "Tract A": {
+            "heat": 0.9,
+            "canopy_deficit": 0.8,
+            "vulnerability": 0.4,
+        },
+        "Tract B": {
+            "heat": 0.6,
+            "canopy_deficit": 0.5,
+            "vulnerability": 0.9,
+        },
+        "Tract C": {
+            "heat": 0.7,
+            "canopy_deficit": 0.7,
+            "vulnerability": 0.6,
+        },
+    }
+
+    scenarios = {
+        "balanced": {
+            "heat": 0.4,
+            "canopy_deficit": 0.3,
+            "vulnerability": 0.3,
+        },
+        "equity_priority": {
+            "heat": 0.2,
+            "canopy_deficit": 0.2,
+            "vulnerability": 0.6,
+        },
+    }
+
+    sensitivity = weight_sensitivity(
+        options,
+        scenarios,
+    )
+
+    result = rank_stability(sensitivity)
+
+    assert result["Tract A"]["best_rank"] == 1.0
+    assert result["Tract A"]["worst_rank"] == 3.0
+    assert result["Tract A"]["rank_spread"] == 2.0
+
+    assert result["Tract B"]["best_rank"] == 1.0
+    assert result["Tract B"]["worst_rank"] == 3.0
+    assert result["Tract B"]["rank_spread"] == 2.0
+
+
+def test_rank_stability_for_stable_option():
+    from climate_priority_kit.sensitivity import rank_stability
+
+    sensitivity_results = {
+        "scenario_1": {
+            "ranking": [
+                ("Tract A", 0.9),
+                ("Tract B", 0.7),
+            ]
+        },
+        "scenario_2": {
+            "ranking": [
+                ("Tract A", 0.8),
+                ("Tract B", 0.6),
+            ]
+        },
+    }
+
+    result = rank_stability(sensitivity_results)
+
+    assert result["Tract A"]["best_rank"] == 1.0
+    assert result["Tract A"]["worst_rank"] == 1.0
+    assert result["Tract A"]["rank_spread"] == 0.0
+
+
+def test_rank_stability_rejects_empty():
+    from climate_priority_kit.sensitivity import rank_stability
+
+    with pytest.raises(ValueError):
+        rank_stability({})
