@@ -2,13 +2,40 @@
 
 ## Purpose
 
-`climate-priority-kit` is a lightweight Python library for transparent multi-criteria scoring, ranking, and sensitivity analysis for climate interventions.
+`climate-priority-kit` is a lightweight Python library for transparent multi-criteria scoring, ranking, and sensitivity analysis.
 
-The library helps users compare alternatives using multiple criteria and explicit user-defined weights. It provides mathematical decision-support tools; it does not determine which priorities are objectively correct.
+The library helps users compare alternatives using multiple criteria and explicit user-defined weights.
 
-## Core Functions
+It provides deterministic mathematical decision-support tools. It does not determine which priorities are objectively correct and does not make policy or intervention decisions for the user.
 
-### `normalize_minmax(values)`
+Typical applications may include:
+
+- climate-intervention prioritization;
+- urban heat and shade screening;
+- water-conservation alternatives;
+- resilience project comparison;
+- environmental restoration prioritization;
+- other transparent multi-criteria decision-support problems.
+
+---
+
+# Design Principles
+
+The library is designed around the following principles:
+
+1. **Transparent** — calculations should be understandable and inspectable.
+2. **Deterministic** — identical inputs produce identical outputs.
+3. **Explainable** — users can inspect how individual criteria contribute to a score.
+4. **Reusable** — functions are not tied to a particular city, dataset, or application.
+5. **Minimal** — the library does not require a large scientific or geospatial dependency stack.
+6. **Explicit assumptions** — weights and criterion direction are supplied by the user.
+7. **Decision support, not decision replacement** — rankings identify alternatives for further consideration rather than prescribing actions.
+
+---
+
+# Core API
+
+## `normalize_minmax(values)`
 
 Normalizes numeric values to the range 0 to 1.
 
@@ -16,19 +43,116 @@ Example:
 
 ```python
 normalize_minmax([10, 20, 30])
+
 # [0.0, 0.5, 1.0]
 ```
 
-Rules:
+### Rules
 
 - Empty input raises `ValueError`.
 - Non-numeric values raise `TypeError`.
+- Boolean values are rejected.
 - Constant values return zeros.
 - Input order is preserved.
 
 ---
 
-### `weighted_score(criteria, weights)`
+# Criterion Normalization
+
+## `normalize_criterion(values, direction="higher")`
+
+Normalizes criterion values to a 0-to-1 **priority scale**.
+
+The `direction` argument determines whether larger or smaller original values represent greater priority.
+
+### Higher-is-priority example
+
+```python
+normalize_criterion(
+    [40, 45, 50],
+    direction="higher",
+)
+
+# [0.0, 0.5, 1.0]
+```
+
+This may represent a criterion such as heat, where higher values indicate greater screening priority.
+
+### Lower-is-priority example
+
+```python
+normalize_criterion(
+    [5, 20, 40],
+    direction="lower",
+)
+
+# approximately:
+# [1.0, 0.5714, 0.0]
+```
+
+This may represent tree canopy, where lower existing canopy can represent greater canopy deficit.
+
+### Rules
+
+- `direction` must be `"higher"` or `"lower"`.
+- Empty input raises `ValueError`.
+- Non-numeric values raise `TypeError`.
+- Boolean values are rejected.
+- Constant values return zeros.
+- Output values remain between 0 and 1.
+
+### Interpretation
+
+Criterion direction is a modeling decision supplied by the user.
+
+The library does not determine whether higher or lower values should represent priority.
+
+---
+
+# Weight Validation
+
+## `validate_weights(weights)`
+
+Validates and normalizes non-negative criterion weights.
+
+Example:
+
+```python
+validate_weights([4, 3, 3])
+
+# [0.4, 0.3, 0.3]
+```
+
+Therefore:
+
+```python
+[4, 3, 3]
+```
+
+and:
+
+```python
+[0.4, 0.3, 0.3]
+```
+
+represent the same relative weighting.
+
+### Rules
+
+- Empty weights raise `ValueError`.
+- Negative weights raise `ValueError`.
+- A total weight of zero raises `ValueError`.
+- Non-numeric values raise `TypeError`.
+- Boolean values are rejected.
+- Valid weights are normalized to sum to 1.
+
+Weights represent user-defined priorities. They are not treated as scientifically universal values.
+
+---
+
+# Weighted Scoring
+
+## `weighted_score(criteria, weights)`
 
 Calculates a weighted score from criterion values and user-defined weights.
 
@@ -37,160 +161,102 @@ Example:
 ```python
 weighted_score(
     [0.8, 0.7, 0.9],
-    [0.4, 0.3, 0.3]
+    [0.4, 0.3, 0.3],
 )
+
 # 0.80
 ```
 
-Rules:
+Weights are normalized internally.
+
+Therefore:
+
+```python
+weighted_score(
+    [0.8, 0.7, 0.9],
+    [4, 3, 3],
+)
+```
+
+produces the same result.
+
+### Rules
 
 - Criteria and weights must have equal lengths.
 - Inputs must be numeric.
+- Boolean values are rejected.
 - Weights must be non-negative.
-- Weights are normalized automatically if they do not sum to 1.
+- Weights are normalized automatically.
 - A total weight of zero raises `ValueError`.
+- Empty criteria or weights raise `ValueError`.
 
 ---
 
-### `rank_options(options, scores)`
+# Score Explanation
 
-Ranks alternatives from highest score to lowest score.
+## `score_breakdown(criteria, weights)`
+
+Calculates a weighted score while preserving the contribution of each criterion.
 
 Example:
 
 ```python
-rank_options(
-    ["Site A", "Site B", "Site C"],
-    [0.80, 0.65, 0.72]
-)
+criteria = {
+    "heat": 0.9,
+    "canopy_deficit": 0.8,
+    "vulnerability": 0.7,
+}
 
-# [
-#   ("Site A", 0.80),
-#   ("Site C", 0.72),
-#   ("Site B", 0.65)
-# ]
+weights = {
+    "heat": 0.4,
+    "canopy_deficit": 0.3,
+    "vulnerability": 0.3,
+}
+
+score_breakdown(criteria, weights)
 ```
 
-Rules:
-
-- Options and scores must have equal lengths.
-- Duplicate option names are rejected.
-- Scores must be numeric.
-- Ties preserve the original input order.
-- Empty input returns an empty list.
-
----
-
-### `summarize_range(values)`
-
-Summarizes values across scenarios.
-
-Returns:
-
-- minimum
-- median
-- maximum
-- spread
-
-Example:
+Conceptually produces:
 
 ```python
-summarize_range([0.6, 0.7, 0.8])
-
-# {
-#   "min": 0.6,
-#   "median": 0.7,
-#   "max": 0.8,
-#   "spread": 0.2
-# }
-```
-
-Rules:
-
-- Empty input raises `ValueError`.
-- Non-numeric values raise `TypeError`.
-- Both odd- and even-length inputs are supported.
-
----
-
-### `sensitivity_summary(criteria, scenarios)`
-
-Evaluates how a weighted score changes under different weighting assumptions.
-
-Example:
-
-```python
-criteria = [0.8, 0.7, 0.9]
-
-scenarios = {
-    "balanced": [0.4, 0.3, 0.3],
-    "cooling_priority": [0.6, 0.2, 0.2],
-    "vulnerability_priority": [0.2, 0.6, 0.2]
+{
+    "weights": {
+        "heat": 0.4,
+        "canopy_deficit": 0.3,
+        "vulnerability": 0.3,
+    },
+    "contributions": {
+        "heat": 0.36,
+        "canopy_deficit": 0.24,
+        "vulnerability": 0.21,
+    },
+    "score": 0.81,
 }
 ```
 
-Each scenario is evaluated using `weighted_score`.
+This makes the final score explainable.
 
-Rules:
+Instead of showing only:
 
-- Scenario names are preserved.
-- Each scenario must contain the correct number of weights.
-- Empty scenarios are rejected.
-- Results are deterministic.
-
-Sensitivity results describe changes caused by weighting assumptions. They are not statistical confidence intervals.
-
-## Example Application
-
-A climate-intervention analysis may compare alternatives using criteria such as:
-
-- cooling potential;
-- social vulnerability;
-- canopy deficit;
-- cost;
-- water demand.
-
-For example, a tree-planting prioritization could use:
-
-- cooling potential: 40%
-- social vulnerability: 30%
-- canopy deficit: 30%
-
-The criteria and weights are supplied by the user. The library performs the calculations and ranking transparently.
-
-## Non-Goals
-
-Version 0.1.0 does not:
-
-- train machine-learning models;
-- predict temperature or climate conditions;
-- download datasets;
-- perform GIS processing;
-- provide a web interface;
-- make API calls;
-- make official policy recommendations.
-
-## Testing
-
-The library will use `pytest`.
-
-Tests will cover:
-
-- normal inputs;
-- empty inputs;
-- invalid types;
-- constant values;
-- mismatched lengths;
-- invalid weights;
-- ranking ties;
-- duplicate options;
-- odd and even medians;
-- multiple sensitivity scenarios.
-
-All tests must pass with:
-
-```bash
-python -m pytest -q
+```text
+Priority score = 0.81
 ```
 
-before version `0.1.0` is released.
+an application can also show how each criterion contributed to that score.
+
+### Rules
+
+- Criteria must not be empty.
+- Weights must not be empty.
+- Criteria and weights must contain the same keys.
+- Criterion values must be numeric.
+- Weights are validated and normalized.
+- The returned score is the sum of the criterion contributions.
+
+---
+
+# Multiple-Option Scoring
+
+## `score_options(options, weights)`
+
+Calculates scores for multiple alternatives using the same
