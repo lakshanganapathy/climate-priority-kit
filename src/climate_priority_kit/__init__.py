@@ -1,5 +1,4 @@
-"""Transparent climate-intervention prioritization tools."""
-
+"""Transparent multi-criteria decision-support tools."""
 from climate_priority_kit.normalization import normalize_criterion
 from climate_priority_kit.ranking import (
     rank_scores,

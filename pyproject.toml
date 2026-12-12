@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "climate-priority-kit"
 version = "0.2.0"
-description = "Transparent multi-criteria scoring and sensitivity analysis for climate interventions."
+description = "Transparent multi-criteria scoring, ranking, and sensitivity analysis for decision support."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -31,6 +31,11 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12"
 ]
+
+[project.urls]
+Homepage = "https://github.com/lakshanganapathy/climate-priority-kit"
+Repository = "https://github.com/lakshanganapathy/climate-priority-kit"
+Issues = "https://github.com/lakshanganapathy/climate-priority-kit/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
