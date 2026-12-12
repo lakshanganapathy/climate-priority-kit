@@ -23,6 +23,12 @@ The package is domain-independent. It can support climate and environmental deci
 
 ## Installation
 
+Install from PyPI:
+
+```bash
+pip install climate-priority-kit
+```
+
 For local development:
 
 ```bash
