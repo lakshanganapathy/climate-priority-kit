@@ -1,4 +1,5 @@
 # climate-priority-kit
+[![PyPI version](https://img.shields.io/pypi/v/climate-priority-kit.svg)](https://pypi.org/project/climate-priority-kit/)
 
 A lightweight Python library for **transparent multi-criteria scoring, ranking, explanation, and sensitivity analysis**.
 
