@@ -18,8 +18,8 @@ from climate_priority_kit.sensitivity import (
     weight_sensitivity,
 )
 from climate_priority_kit.validation import validate_weights
-
-__version__ = "0.2.0"
+from .dataframe import score_dataframe
+__version__ = "0.3.0"
 
 __all__ = [
     "normalize_minmax",
@@ -35,4 +35,5 @@ __all__ = [
     "weight_sensitivity",
     "rank_stability",
     "validate_weights",
+    "score_dataframe",
 ]
