@@ -16,11 +16,16 @@ authors = [
 ]
 
 keywords = [
-    "climate",
+    "mcda",
+    "mcdm",
+    "multi-criteria-decision-analysis",
     "decision-support",
-    "multi-criteria",
+    "weighted-scoring",
+    "ranking",
     "sensitivity-analysis",
-    "prioritization"
+    "prioritization",
+    "decision-analysis",
+    "climate"
 ]
 
 classifiers = [
