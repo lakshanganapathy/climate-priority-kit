@@ -3,7 +3,7 @@
 
 A lightweight Python library for **multi-criteria decision analysis (MCDA/MCDM), weighted scoring, ranking, explanation, and sensitivity analysis**.
 
-`climate-priority-kit`helps Python applications compare and prioritize alternatives using multiple criteria and explicit user-defined weights. It provides transparent weighted scoring, deterministic ranking, score explanations, and sensitivity analysis so users can understand why an option ranked highly and how rankings change when decision priorities change.
+`climate-priority-kit` helps Python applications compare and prioritize alternatives using multiple criteria and explicit user-defined weights. It provides transparent weighted scoring, deterministic ranking, score explanations, and sensitivity analysis so users can understand why an option ranked highly and how rankings change when decision priorities change.
 
 The package is domain-independent. It can support climate and environmental decision-support applications without being tied to a particular city, dataset, or user interface.
 
@@ -15,6 +15,7 @@ The package is domain-independent. It can support climate and environmental deci
 - Weight validation and automatic weight normalization
 - Weighted multi-criteria scoring
 - Multi-option scoring
+- Pandas DataFrame scoring and ranking
 - Per-criterion score contribution breakdowns
 - Deterministic ranking
 - Top-N shortlist generation
@@ -72,8 +73,43 @@ and:
 
 represent the same relative weighting.
 
-## Criterion Direction
+## Pandas DataFrame Support
 
+`score_dataframe()` makes it easy to score and rank alternatives already stored in a pandas DataFrame.
+
+Each row represents an alternative, while selected columns contain normalized criterion values.
+
+```python
+import pandas as pd
+
+from climate_priority_kit import score_dataframe
+
+df = pd.DataFrame({
+    "option": ["A", "B", "C"],
+    "cost": [0.8, 0.6, 0.9],
+    "quality": [0.7, 0.9, 0.8],
+    "reliability": [0.9, 0.8, 0.7],
+})
+
+result = score_dataframe(
+    df,
+    criteria=["cost", "quality", "reliability"],
+    weights={
+        "cost": 0.3,
+        "quality": 0.4,
+        "reliability": 0.3,
+    },
+)
+
+print(result)
+
+Output:
+  option  cost  quality  reliability  score  rank
+0      A   0.8      0.7          0.9   0.79     2
+1      B   0.6      0.9          0.8   0.78     3
+2      C   0.9      0.8          0.7   0.80     1
+
+## Criterion Direction
 Different criteria may have different relationships with priority.
 
 For example, in an urban-shade screening application:
@@ -383,7 +419,7 @@ validate_weights()
 weighted_score()
 score_breakdown()
 score_options()
-
+score_dataframe()
 rank_options()
 rank_scores()
 top_n()
