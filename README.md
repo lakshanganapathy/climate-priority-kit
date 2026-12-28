@@ -1,9 +1,9 @@
 # climate-priority-kit
 [![PyPI version](https://img.shields.io/pypi/v/climate-priority-kit.svg)](https://pypi.org/project/climate-priority-kit/)
 
-A lightweight Python library for **transparent multi-criteria scoring, ranking, explanation, and sensitivity analysis**.
+A lightweight Python library for **multi-criteria decision analysis (MCDA/MCDM), weighted scoring, ranking, explanation, and sensitivity analysis**.
 
-`climate-priority-kit` helps applications compare alternatives using multiple criteria and explicit user-defined priorities. Calculations are deterministic and inspectable, allowing users to understand not only which options rank highly, but also **why** they received their scores and how rankings change when assumptions change.
+`climate-priority-kit`helps Python applications compare and prioritize alternatives using multiple criteria and explicit user-defined weights. It provides transparent weighted scoring, deterministic ranking, score explanations, and sensitivity analysis so users can understand why an option ranked highly and how rankings change when decision priorities change.
 
 The package is domain-independent. It can support climate and environmental decision-support applications without being tied to a particular city, dataset, or user interface.
 
